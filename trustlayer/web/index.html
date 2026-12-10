@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="TrustLayer AI security and evaluation workspace">
+  <title>TrustLayer AI · Security Workspace</title>
+  <link rel="stylesheet" href="/assets/style.css">
+  <script src="/assets/app.js" type="module"></script>
+</head>
+<body>
+  <aside class="sidebar">
+    <a class="brand" href="#overview"><span class="brand-icon" aria-hidden="true">◈</span><span>TrustLayer <b>AI</b><small>SECURITY WORKSPACE</small></span></a>
+    <nav aria-label="Workspace">
+      <p>WORKSPACE</p>
+      <a href="#overview"><span aria-hidden="true">▦</span> Overview</a>
+      <a href="#chat"><span aria-hidden="true">▤</span> Secure chat</a>
+      <a href="#documents"><span aria-hidden="true">▱</span> Documents</a>
+      <a href="#approvals"><span aria-hidden="true">◇</span> Approvals</a>
+      <a href="#evaluations"><span aria-hidden="true">◫</span> Evaluations</a>
+    </nav>
+    <div class="sidebar-bottom">
+      <div class="status-panel"><span class="status-dot"></span><div><strong>Application status</strong><small id="engine">Connecting…</small></div></div>
+      <button id="identity" class="profile"><span class="avatar" id="initials">TL</span><span><strong id="name">Workspace access</strong><small id="role">Sign in</small></span><span class="chevron" aria-hidden="true">⌄</span></button>
+    </div>
+  </aside>
+  <div class="workspace">
+    <header class="topbar">
+      <div>Workspace <span class="slash">/</span> <strong id="breadcrumb">Overview</strong></div>
+      <div class="top-actions"><span id="mode" class="chip" hidden></span><a class="api-link" href="/docs">API docs <span aria-hidden="true">↗</span></a></div>
+    </header>
+    <main id="main">
+      <p id="notice" role="status" class="notice" hidden></p>
+      <div id="content" aria-live="polite"><p class="panel loading">Connecting to TrustLayer AI…</p></div>
+    </main>
+    <footer><span>TrustLayer AI</span><span id="footer-mode">Security workspace</span></footer>
+  </div>
+  <dialog id="login">
+    <form id="login-form">
+      <div class="dialog-title"><h2>Workspace access</h2><button type="button" class="icon-button" id="close-login" aria-label="Close">×</button></div>
+      <p id="login-explanation">Enter your workspace bearer token.</p>
+      <label id="token-label">Bearer token<input id="token" type="password" autocomplete="off"></label>
+      <label id="demo-label" hidden>Demo identity<select id="demo-role"><option value="analyst">Analyst</option><option value="reviewer">Reviewer</option><option value="admin">Admin</option></select></label>
+      <p id="login-error" role="alert" hidden></p>
+      <div class="dialog-actions"><button id="logout" type="button" class="secondary">Sign out</button><button type="submit" class="primary">Connect</button></div>
+    </form>
+  </dialog>
+  <template id="overview-template">
+    <section class="hero">
+      <div><p class="eyebrow"><span></span> SECURITY OPERATIONS</p><h1>Security overview</h1><p>Monitor your AI guardrails, review sensitive actions, and measure policy effectiveness.</p></div>
+      <button type="button" class="primary" data-run><span aria-hidden="true">▷</span> Run evaluation</button>
+    </section>
+    <section class="metrics" aria-label="Workspace metrics"></section>
+    <div class="overview-grid">
+      <section class="panel comparison">
+        <div class="panel-head"><div><h2>Guardrail comparison</h2><p>Paired results from the latest synthetic evaluation</p></div><a class="text-link" href="#evaluations">View evaluation <span aria-hidden="true">↗</span></a></div>
+        <div id="chart"></div>
+      </section>
+      <section class="panel controls">
+        <div class="panel-head"><div><h2>Security controls</h2><p>Live request policy</p></div><span class="chip green"><span class="status-dot"></span> Enforced</span></div>
+        <ul>
+          <li><span class="control-icon" aria-hidden="true">⌁</span><div><strong>Prompt injection detection</strong><small>Inputs and retrieved context</small></div><i aria-label="Active"></i></li>
+          <li><span class="control-icon" aria-hidden="true">◉</span><div><strong>Sensitive data redaction</strong><small>Before and after model calls</small></div><i aria-label="Active"></i></li>
+          <li><span class="control-icon" aria-hidden="true">▱</span><div><strong>Role-aware retrieval</strong><small>Access enforced before scoring</small></div><i aria-label="Active"></i></li>
+          <li><span class="control-icon" aria-hidden="true">◇</span><div><strong>Human approval</strong><small>Required for ticket creation</small></div><i aria-label="Active"></i></li>
+        </ul>
+      </section>
+    </div>
+    <section class="panel activity"><div class="panel-head"><div><h2>Recent activity</h2><p id="audit-scope"></p></div></div><div id="activity"></div></section>
+  </template>
+</body>
+</html>

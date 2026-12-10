@@ -13,11 +13,15 @@ class Completion(BaseModel):
     ticket_title: str | None = Field(default=None, max_length=140)
 
 
+def ticket_requested(question):
+    return bool(re.search(r"\b(?:create|open|file)\b.{0,35}\bticket\b", question, re.I))
+
+
 class MockProvider:
     name = "mock"
 
     def complete(self, question, context):
-        if re.search(r"\b(?:create|open|file)\b.{0,35}\bticket\b", question, re.I):
+        if ticket_requested(question):
             title = question.partition(":")[2].strip() or "Review requested issue"
             return Completion(answer="I prepared a ticket for review.", ticket_title=title[:140])
         if context:
