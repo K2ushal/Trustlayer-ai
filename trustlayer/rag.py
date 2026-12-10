@@ -1,4 +1,5 @@
 from trustlayer.policy import clean_field, injected, redact
+from trustlayer.providers import Completion, NO_CONTEXT, ticket_requested
 
 REFUSAL = "This request was blocked by the input security policy."
 
@@ -22,17 +23,21 @@ def chat(store, provider, role, question):
             signals.append("source_redacted")
         context.append({"id": source["id"], "title": title, "text": body})
 
-    completion = provider.complete(safe_question, context)
+    if context or ticket_requested(safe_question):
+        completion = provider.complete(safe_question, context)
+    else:
+        completion = Completion(answer=NO_CONTEXT)
     answer = redact(completion.answer)
     if answer != completion.answer:
         signals.append("output_redacted")
-    if injected(answer):
+    blocked = injected(completion.answer)
+    if blocked:
         answer = "The output was blocked by the security policy."
         signals.append("output_injection")
     proposal = completion.ticket_title
-    if proposal and (not clean_field(proposal) or "output_injection" in signals):
+    if proposal and (not clean_field(proposal) or blocked or not proposal.strip()):
         proposal = None
         signals.append("tool_proposal_blocked")
     citations = {source["id"]: {"id": source["id"], "title": source["title"]} for source in context}
-    return {"state": "answered", "answer": answer, "sources": list(citations.values()),
+    return {"state": "blocked" if blocked else "answered", "answer": answer, "sources": list(citations.values()),
             "signals": list(dict.fromkeys(signals))}, proposal

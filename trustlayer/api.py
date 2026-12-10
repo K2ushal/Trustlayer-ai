@@ -77,7 +77,9 @@ def create_app(*, db_path=None, demo=None, provider=None):
         app.state.provider = provider or configured_provider()
         if demo and app.state.provider.name != "mock":
             raise ValueError("Demo mode requires the mock provider.")
-        file = db_path or os.getenv("TRUSTLAYER_DB") or ("data/demo.sqlite" if demo else "data/trustlayer.sqlite")
+        data_directory = Path(os.getenv("TRUSTLAYER_DATA_DIR", "data"))
+        default_file = data_directory / ("demo.sqlite" if demo else "trustlayer.sqlite")
+        file = db_path or os.getenv("TRUSTLAYER_DB") or default_file
         app.state.store = Store(file)
         if demo:
             app.state.store.seed()

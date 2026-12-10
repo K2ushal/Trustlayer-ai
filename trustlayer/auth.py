@@ -27,7 +27,7 @@ def digest(token):
 def configured_identities(demo):
     if demo:
         return {digest(token): Identity(role, role) for role, token in DEMO_TOKENS.items()}
-    configured = json.loads(os.getenv("TRUSTLAYER_IDENTITIES", "{}"))
+    configured = json.loads(os.getenv("TRUSTLAYER_IDENTITIES") or "{}")
     identities = {}
     names = set()
     for fingerprint, entry in configured.items():

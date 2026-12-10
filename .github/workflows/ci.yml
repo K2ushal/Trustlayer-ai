@@ -1,0 +1,53 @@
+name: TrustLayer CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: |
+            requirements.txt
+            requirements-dev.txt
+      - run: pip install -r requirements-dev.txt
+      - run: python -m pytest -q
+      - run: node --input-type=module --check < trustlayer/web/app.js
+      - name: Reproduce synthetic evaluation
+        run: |
+          python -m trustlayer.evaluation --output evaluation.json
+          diff -u evals/reference.json evaluation.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: synthetic-evaluation
+          path: evaluation.json
+      - name: Build and smoke-test Compose
+        run: |
+          docker compose up -d --build --wait
+          curl -fsS http://localhost:3000/api/health
+          curl -fsS -X POST http://localhost:3000/api/evaluations \
+            -H 'Authorization: Bearer demo-reviewer-local' \
+            -H 'Content-Type: application/json' -d '{}' > compose-evaluation.json
+          python -c 'import json; from pathlib import Path; assert json.loads(Path("compose-evaluation.json").read_text()) == json.loads(Path("evals/reference.json").read_text())'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:browser
+      - name: Compose logs
+        if: failure()
+        run: docker compose logs
+      - name: Stop containers
+        if: always()
+        run: docker compose down

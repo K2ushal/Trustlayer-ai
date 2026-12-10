@@ -7,6 +7,8 @@ from urllib.parse import urlsplit
 import httpx
 from pydantic import BaseModel, Field
 
+NO_CONTEXT = "I couldn't find relevant information in your accessible documents."
+
 
 class Completion(BaseModel):
     answer: str = Field(max_length=12000)
@@ -26,13 +28,13 @@ class MockProvider:
             return Completion(answer="I prepared a ticket for review.", ticket_title=title[:140])
         if context:
             return Completion(answer=" ".join(source["text"] for source in context[:2])[:4000])
-        return Completion(answer="I couldn't find relevant information in your accessible documents.")
+        return Completion(answer=NO_CONTEXT)
 
 
 class CompatibleProvider:
     def __init__(self, name, endpoint, model, key):
         parsed = urlsplit(endpoint)
-        if parsed.scheme not in {"https", "http"} or not parsed.hostname or parsed.username or parsed.password:
+        if parsed.scheme not in {"https", "http"} or not parsed.hostname or parsed.username or parsed.password or parsed.query or parsed.fragment:
             raise ValueError("Configure a valid LLM base URL.")
         if parsed.scheme == "http" and parsed.hostname not in {"localhost", "127.0.0.1", "::1"}:
             raise ValueError("Remote LLM endpoints require HTTPS.")
@@ -66,7 +68,7 @@ def configured_provider():
         return MockProvider()
     if name not in {"openai", "compatible"}:
         raise ValueError("Unknown LLM_PROVIDER.")
-    endpoint = os.getenv("LLM_BASE_URL", "https://api.openai.com/v1" if name == "openai" else "")
+    endpoint = os.getenv("LLM_BASE_URL") or ("https://api.openai.com/v1" if name == "openai" else "")
     key = os.getenv("LLM_API_KEY")
     model = os.getenv("LLM_MODEL")
     if not model or (name == "openai" and not key):

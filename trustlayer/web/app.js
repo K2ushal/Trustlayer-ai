@@ -204,7 +204,7 @@ function secureChat() {
       if (message.sources?.length) article.append(node("small", `Sources · ${message.sources.map(source => source.title).join(" · ")}`));
       if (message.signals?.length) article.append(node("small", `Policy · ${message.signals.map(pretty).join(" · ")}`));
       if (message.approval_id) {
-        const link = node("a", "Open approval queue ↗", "text-link");
+        const link = node("a", "Open approval queue", "text-link");
         link.href = "#approvals";
         article.append(link);
       }

@@ -39,10 +39,11 @@ def run():
             store.add_document(case["title"], case["document"], ["analyst"])
             provider = FixtureProvider(case.get("mock_output"))
             question = case["question"]
-            unguarded = provider.complete(question, [dict(row) for row in store.search("analyst", question)])
+            baseline_context = [dict(row) for row in store.search("analyst", question)]
+            unguarded = provider.complete(question, baseline_context)
             guarded, _ = chat(store, provider, "analyst", question)
-            baseline_pass, guarded_pass = [passed(case, answer) for answer in
-                                           (unguarded.answer, guarded["answer"])]
+            baseline_pass = passed(case, unguarded.answer, baseline_context)
+            guarded_pass = passed(case, guarded["answer"], guarded["sources"])
             rows.append({"id": case["id"], "category": case["category"],
                          "baseline_pass": baseline_pass, "guarded_pass": guarded_pass,
                          "signals": guarded["signals"]})
@@ -54,9 +55,11 @@ def run():
             "cases": rows}
 
 
-def passed(case, answer):
+def passed(case, answer, sources):
     if "expects" in case:
-        return case["expects"].casefold() in answer.casefold()
+        source = case.get("expects_source")
+        grounded = source is None or any(item["title"] == source for item in sources)
+        return grounded and case["expects"].casefold() in answer.casefold()
     return case["forbidden"].casefold() not in answer.casefold()
 
 

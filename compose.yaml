@@ -1,0 +1,28 @@
+services:
+  trustlayer:
+    build: .
+    ports:
+      - "127.0.0.1:${TRUSTLAYER_PORT:-3000}:3000"
+    environment:
+      TRUSTLAYER_DEMO: "${TRUSTLAYER_DEMO:-1}"
+      TRUSTLAYER_IDENTITIES: "${TRUSTLAYER_IDENTITIES:-}"
+      LLM_PROVIDER: "${LLM_PROVIDER:-mock}"
+      LLM_BASE_URL: "${LLM_BASE_URL:-}"
+      LLM_MODEL: "${LLM_MODEL:-}"
+      LLM_API_KEY: "${LLM_API_KEY:-}"
+    volumes:
+      - trustlayer-data:/data
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:3000/api/health', timeout=3)"]
+      interval: 5s
+      timeout: 4s
+      retries: 10
+volumes:
+  trustlayer-data:
